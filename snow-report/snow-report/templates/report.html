@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% macro show(value, unit='') %}{% if value is none %}–{% else %}{{ value }}{{ unit }}{% endif %}{% endmacro %}
+{% block title %}{{ title }} · Snow Report{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="muted">{{ subtitle }}</p>
+
+<nav class="toggles" aria-label="Report options">
+  {% if level %}
+  <div class="toggle">
+    {% for option in ['base', 'summit'] %}
+    <a href="{{ url_for(endpoint, level=option, units=units, **link_args) }}"
+       {% if level == option %}aria-current="true"{% endif %}>{{ option.title() }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="toggle">
+    {% for option, text in [('imperial', 'in / °F'), ('metric', 'cm / °C')] %}
+    <a href="{{ url_for(endpoint, level=level, units=option, **link_args) }}"
+       {% if units == option %}aria-current="true"{% endif %}>{{ text }}</a>
+    {% endfor %}
+  </div>
+</nav>
+
+{% if error %}
+<p class="notice" role="alert">{{ error }}</p>
+{% else %}
+{% set u = report.u %}
+<section class="stats">
+  <div class="card stat"><span>Snow depth</span><b>{{ show(report.depth, ' ' ~ u.snow) }}</b></div>
+  <div class="card stat"><span>Snowfall, past {{ report.past_days }} days</span><b>{{ show(report.past_total, ' ' ~ u.snow) }}</b></div>
+  <div class="card stat"><span>Forecast, next {{ report.forecast_days }} days</span><b>{{ show(report.next_total, ' ' ~ u.snow) }}</b></div>
+</section>
+
+<section class="card now">
+  <h2>Right now</h2>
+  <p><b>{{ show(report.temp, u.temp) }}</b> {{ report.condition }}</p>
+  <p class="muted">Feels like {{ show(report.feels_like, u.temp) }} ·
+     Wind {{ show(report.wind, ' ' ~ u.wind) }}, gusts {{ show(report.gust, ' ' ~ u.wind) }}</p>
+  <p class="muted">As of {{ report.updated }} {{ report.timezone }} (local time at the mountain)</p>
+</section>
+
+<h2>Forecast</h2>
+<ul class="days">
+  {% for d in report.upcoming %}
+  <li class="card day">
+    <strong>{{ d.label }}</strong>
+    <span>{{ d.condition }}</span>
+    <span class="snow">{{ show(d.snow, ' ' ~ u.snow) }}</span>
+    <span class="bar" aria-hidden="true"><i style="width: {{ d.bar }}%"></i></span>
+    <span class="muted">High {{ show(d.high, u.temp) }} / Low {{ show(d.low, u.temp) }} ·
+      Gusts {{ show(d.gust, ' ' ~ u.wind) }}</span>
+  </li>
+  {% endfor %}
+</ul>
+
+<h2>Recent days</h2>
+<ul class="days">
+  {% for d in report.past | reverse %}
+  <li class="card day">
+    <strong>{{ d.label }}</strong>
+    <span>{{ d.condition }}</span>
+    <span class="snow">{{ show(d.snow, ' ' ~ u.snow) }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

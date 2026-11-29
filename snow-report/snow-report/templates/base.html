@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Snow Report{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="logo" href="{{ url_for('home') }}">Snow Report</a>
+      <form action="{{ url_for('search') }}" method="get" role="search">
+        <input type="search" name="q" value="{{ query or '' }}" minlength="2" maxlength="80"
+               placeholder="Search a mountain or town" aria-label="Search a mountain or town" required>
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap">
+    <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>
+       (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), converted and totaled by this app.
+       Place search uses <a href="https://www.geonames.org">GeoNames</a> data.</p>
+    <p>Figures are weather model estimates, not official resort reports. Check the resort and
+       avalanche forecasts before you go.</p>
+  </footer>
+</body>
+</html>

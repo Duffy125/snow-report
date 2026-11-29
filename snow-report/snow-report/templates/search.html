@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Search · Snow Report{% endblock %}
+{% block content %}
+<h1>Results for “{{ query }}”</h1>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+{% if matches %}
+<h2>Ski mountains</h2>
+<ul class="grid">
+  {% for r in matches %}
+  <li><a class="card link" href="{{ url_for('resort_report', slug=r.slug) }}">
+    <strong>{{ r.name }}</strong><span class="muted">{{ r.region }}</span></a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if places %}
+<h2>Other places</h2>
+<p class="muted">These use the location's own elevation, which may be a town well below the slopes.</p>
+<ul class="grid">
+  {% for p in places %}
+  <li><a class="card link" href="{{ url_for('place_report', lat=p.latitude, lon=p.longitude, name=p.name) }}">
+    <strong>{{ p.name }}</strong>
+    <span class="muted">{{ [p.admin1, p.country] | select | join(', ') }}</span></a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if not matches and not places and not error %}
+<p>No matches. Try a shorter name, or the nearest town.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Where are you skiing?</h1>
+<p class="muted">Pick a mountain, or search for any place above.</p>
+<ul class="grid">
+  {% for r in resorts %}
+  <li>
+    <a class="card link" href="{{ url_for('resort_report', slug=r.slug) }}">
+      <strong>{{ r.name }}</strong>
+      <span class="muted">{{ r.region }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
